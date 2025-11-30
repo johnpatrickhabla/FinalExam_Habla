@@ -14,20 +14,34 @@ export default function App() {
   const [result, setResult] = useState("");
   const [error, setError] = useState("");
 
-  const handleSubmit = async (e: { preventDefault: () => void; }) => {
-    e.preventDefault();
-    setResult("");
-    setError("");
+  const handleSubmit = async (e: { preventDefault: () => void }) => {
+  e.preventDefault();
+  setResult("");
+  setError("");
 
-    try {
-      const alpha2Code = getAlpha2Code(capitalize(language));
-      const languageList = await countryListLookup(alpha2Code);
-      const response = getResponse(language, languageList);
-      setResult(response);
-    } catch (err) {
+  try {
+    const alpha2Code = getAlpha2Code(capitalize(language));
+
+    if (!alpha2Code) {
       setError(`We could not find ${language}. Please check spelling and try again.`);
+      return;
     }
-  };
+
+    const languageList = await countryListLookup(alpha2Code);
+
+    if (!languageList) {
+      setError(`We could not find ${language}. Please check spelling and try again.`);
+      return;
+    }
+
+    const response = getResponse(language, languageList);
+    setResult(response);
+
+  } catch (err) {
+    setError(`We could not find ${language}. Please check spelling and try again.`);
+  }
+};
+
 
   return (
      <div className="app-container">
